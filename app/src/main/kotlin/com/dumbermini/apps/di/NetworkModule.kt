@@ -6,6 +6,7 @@ import com.dumbermini.apps.datastore.SettingsRepository
 import com.dumbermini.apps.datastore.model.ProxyPreference
 import com.dumbermini.apps.datastore.model.ProxyType
 import com.dumbermini.apps.network.Downloader
+import com.dumbermini.apps.network.DownloadHeaderScope
 import com.dumbermini.apps.network.KtorDownloader
 import com.dumbermini.apps.utility.common.log
 import dagger.Module
@@ -32,6 +33,7 @@ object NetworkModule {
         val proxyPreference = runBlocking { settingsRepository.getInitial().proxy }
         val engine = OkHttp.create { proxy = proxyPreference.toProxy() }
         return HttpClient(engine) {
+            install(DownloadHeaderScope)
             install(UserAgent) {
                 agent = "More Apps/${VERSION_NAME}-${BUILD_TYPE}"
             }

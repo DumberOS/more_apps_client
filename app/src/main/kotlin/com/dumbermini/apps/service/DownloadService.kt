@@ -22,6 +22,8 @@ import com.dumbermini.apps.model.Release
 import com.dumbermini.apps.model.Repository
 import com.dumbermini.apps.network.DataSize
 import com.dumbermini.apps.network.Downloader
+import com.dumbermini.apps.network.DOWNLOAD_TYPE_HEADER
+import com.dumbermini.apps.network.classifyDownload
 import com.dumbermini.apps.network.NetworkResponse
 import com.dumbermini.apps.network.percentBy
 import com.dumbermini.apps.network.validation.ValidationException
@@ -498,11 +500,24 @@ class DownloadService : ConnectionService<DownloadService.Binder>() {
                 packageName = task.packageName,
                 release = task.release,
             )
+            // Classify centrally, including automatic and dependency downloads.
+            // This is deliberately independent of isUpdate, which also controls installation UI.
+            val downloadType = classifyDownload(task.url) {
+                try {
+                    packageManager.getApplicationInfo(task.packageName, 0)
+                    true
+                } catch (_: PackageManager.NameNotFoundException) {
+                    false
+                }
+            }
             val response = downloader.downloadToFile(
                 url = task.url,
                 target = target,
                 validator = releaseValidator,
-                headers = { if (task.authentication.isNotEmpty()) authentication(task.authentication) },
+                headers = {
+                    if (task.authentication.isNotEmpty()) authentication(task.authentication)
+                    if (downloadType != null) DOWNLOAD_TYPE_HEADER headsWith downloadType
+                },
             ) { read, total ->
                 yield()
                 updateCurrentState(State.Downloading(task.packageName, read, total))
