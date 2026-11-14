@@ -81,8 +81,6 @@ class SyncService : ConnectionService<SyncService.Binder>() {
 
         val syncState = MutableSharedFlow<State>()
 
-        var autoUpdating = false
-        var autoUpdateStartedFor: List<String> = emptyList()
     }
 
     @Inject
@@ -582,8 +580,6 @@ class SyncService : ConnectionService<SyncService.Binder>() {
                     )
                 }
                 if (settings.autoUpdate) {
-                    autoUpdating = true
-                    autoUpdateStartedFor = updates.map { it.packageName }
                     updateAllAppsInternal(updates)
                 }
             }

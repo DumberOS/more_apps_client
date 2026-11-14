@@ -2,7 +2,6 @@ package com.dumbermini.apps.installer
 
 import android.content.Context
 import com.dumbermini.apps.data.model.PackageName
-import com.dumbermini.apps.database.Database
 import com.dumbermini.apps.datastore.SettingsRepository
 import com.dumbermini.apps.datastore.get
 import com.dumbermini.apps.datastore.model.InstallerType
@@ -13,8 +12,6 @@ import com.dumbermini.apps.installer.installers.session.SessionInstaller
 import com.dumbermini.apps.installer.installers.shizuku.ShizukuInstaller
 import com.dumbermini.apps.installer.model.InstallItem
 import com.dumbermini.apps.installer.model.InstallState
-import com.dumbermini.apps.service.SyncService
-import com.dumbermini.apps.utility.common.Constants
 import com.dumbermini.apps.utility.common.cache.Cache
 import com.dumbermini.apps.utility.common.extension.addAndCompute
 import com.dumbermini.apps.utility.common.extension.filter
@@ -24,7 +21,6 @@ import com.dumbermini.apps.utility.common.extension.updateAsMutable
 import com.dumbermini.apps.utility.notifications.createInstallNotification
 import com.dumbermini.apps.utility.notifications.installNotification
 import com.dumbermini.apps.utility.notifications.removeInstallNotification
-import com.dumbermini.apps.utility.notifications.updatesAvailableNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
@@ -55,7 +51,6 @@ class InstallManager(
     private val installer: Installer get() = _installer!!
 
     private val lock = Mutex()
-    private val skipSignature = settingsRepository.get { ignoreSignature }
     private val installerPreference = settingsRepository.get { installerType }
     private val deleteApkPreference = settingsRepository.get { deleteApkOnInstall }
     private val notificationManager by lazy { context.notificationManager }
@@ -118,21 +113,6 @@ class InstallManager(
                 ) {
                     if (deleteApkPreference.first()) {
                         releaseFile.delete()
-                    }
-                }
-                if (result == InstallState.Installed && SyncService.autoUpdating) {
-                    val updates = Database.ProductAdapter.getUpdates(skipSignature.first())
-                    when {
-                        updates.isEmpty() -> {
-                            SyncService.autoUpdating = false
-                            notificationManager?.cancel(Constants.NOTIFICATION_ID_UPDATES)
-                        }
-                        updates.map { it.packageName } != SyncService.autoUpdateStartedFor -> {
-                            notificationManager?.notify(
-                                Constants.NOTIFICATION_ID_UPDATES,
-                                updatesAvailableNotification(context, updates),
-                            )
-                        }
                     }
                 }
                 notificationManager?.removeInstallNotification(item.packageName.name)
