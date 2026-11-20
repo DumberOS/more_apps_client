@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="previous_screenshot">Previous</string>
+    <string name="next_screenshot">Next</string>
+    <string name="close_screenshots">Close</string>
     <string name="application_name" translatable="false">More Apps</string>
     <string name="cleartext_allowed" translatable="false">false</string>
     <string name="action_failed">Action failed</string>

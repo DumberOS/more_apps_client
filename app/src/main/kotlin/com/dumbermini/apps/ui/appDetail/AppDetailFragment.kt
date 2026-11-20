@@ -22,7 +22,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import coil3.load
 import coil3.request.allowHardware
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dumbermini.apps.widget.DpadAlertDialogBuilder
 import com.dumbermini.apps.content.ProductPreferences
 import com.dumbermini.apps.installer.installers.launchShizuku
 import com.dumbermini.apps.installer.model.InstallState
@@ -55,6 +55,7 @@ import com.dumbermini.apps.utility.extension.android.Android.primaryPlatform
 import com.dumbermini.apps.utility.extension.mainActivity
 import com.dumbermini.apps.utility.extension.startUpdate
 import com.stfalcon.imageviewer.StfalconImageViewer
+import com.dumbermini.apps.widget.showWithNavigation
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -107,7 +108,9 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
 
     private var recyclerView: RecyclerView? = null
     private var detailAdapter: AppDetailAdapter? = null
+    private var focusNavigation: AppDetailFocusNavigation? = null
     private var imageViewer: StfalconImageViewer.Builder<Product.Screenshot>? = null
+    private var screenshotCount = 0
 
     private val downloadConnection = Connection(
         serviceClass = DownloadService::class.java,
@@ -186,6 +189,14 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                 systemBarsPadding(includeFab = false)
             },
         )
+        focusNavigation = AppDetailFocusNavigation(
+            list = requireNotNull(recyclerView),
+            toolbar = toolbar,
+            sourceId = Action.SOURCE.id,
+            shareId = Action.SHARE.id,
+            positionOf = requireNotNull(detailAdapter)::focusPosition,
+            focusInitially = savedInstanceState == null,
+        )
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
@@ -246,6 +257,8 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
     }
 
     override fun onDestroyView() {
+        focusNavigation?.dispose()
+        focusNavigation = null
         super.onDestroyView()
         recyclerView = null
         detailAdapter = null
@@ -537,6 +550,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
             val screenshots = productRepository.first.screenshots.filterNot { it.type == Product.Screenshot.Type.VIDEO }.run {
                 if (isRTL) reversed() else this
             }
+            screenshotCount = screenshots.size
             imageViewer = StfalconImageViewer
                 .Builder(context, screenshots) { view, current ->
                     val screenshotUrl = current.url(
@@ -550,7 +564,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
                 }
         }
         imageViewer?.withStartPosition(position)
-        imageViewer?.show()
+        imageViewer?.showWithNavigation(requireContext(), screenshotCount)
     }
 
     override fun onReleaseClick(release: Release) {
@@ -659,7 +673,7 @@ class AppDetailFragment() : ScreenFragment(), AppDetailAdapter.Callbacks {
         override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
             val names = requireArguments().getStringArrayList(EXTRA_NAMES)!!
             val labels = requireArguments().getStringArrayList(EXTRA_LABELS)!!
-            return MaterialAlertDialogBuilder(requireContext())
+            return DpadAlertDialogBuilder(requireContext())
                 .setTitle(stringRes.launch)
                 .setItems(labels.toTypedArray()) { _, position ->
                     (parentFragment as AppDetailFragment)

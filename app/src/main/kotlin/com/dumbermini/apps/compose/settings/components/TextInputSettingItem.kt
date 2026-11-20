@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.dumbermini.apps.compose.components.dpadFocusOutline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -36,6 +37,7 @@ fun TextInputSettingItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .dpadFocusOutline()
             .clickable(enabled = enabled) { showDialog = true }
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -94,18 +96,18 @@ private fun TextInputDialog(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
-                modifier = Modifier
+                modifier = Modifier.dpadFocusOutline()
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }) {
+            TextButton(modifier = Modifier.dpadFocusOutline(), onClick = { onConfirm(text) }) {
                 Text(text = stringResource(R.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(modifier = Modifier.dpadFocusOutline(), onClick = onDismiss) {
                 Text(text = stringResource(R.string.cancel))
             }
         },

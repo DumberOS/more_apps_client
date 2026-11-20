@@ -53,6 +53,8 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
 
+        <item name="dropDownListViewStyle">@style/Dpad.DropDownListView</item>
+        <item name="android:dropDownListViewStyle">@style/Dpad.DropDownListView</item>
         <item name="textInputStyle">@style/Theme.EditText</item>
         <item name="materialAlertDialogTheme">@style/Theme.Alert</item>
         <item name="appBarLayoutStyle">@style/Theme.AppBarLayout</item>
@@ -112,6 +114,8 @@
         <item name="android:statusBarColor">?colorSurfaceContainer</item>
         <item name="android:navigationBarColor">?android:colorBackground</item>
 
+        <item name="dropDownListViewStyle">@style/Dpad.DropDownListView</item>
+        <item name="android:dropDownListViewStyle">@style/Dpad.DropDownListView</item>
         <item name="textInputStyle">@style/Theme.EditText</item>
         <item name="materialAlertDialogTheme">@style/Theme.Alert</item>
         <item name="appBarLayoutStyle">@style/Theme.AppBarLayout</item>
@@ -171,6 +175,8 @@
         <item name="android:statusBarColor">?colorSurfaceContainer</item>
         <item name="android:navigationBarColor">?android:colorBackground</item>
 
+        <item name="dropDownListViewStyle">@style/Dpad.DropDownListView</item>
+        <item name="android:dropDownListViewStyle">@style/Dpad.DropDownListView</item>
         <item name="textInputStyle">@style/Theme.EditText</item>
         <item name="materialAlertDialogTheme">@style/Theme.Alert</item>
         <item name="appBarLayoutStyle">@style/Theme.AppBarLayout</item>
@@ -241,5 +247,8 @@
     <style name="Shape.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+    <style name="Dpad.DropDownListView" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/dpad_focus_outline</item>
     </style>
 </resources>

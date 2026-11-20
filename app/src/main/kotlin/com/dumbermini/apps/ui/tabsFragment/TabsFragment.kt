@@ -49,6 +49,7 @@ import com.dumbermini.apps.utility.common.sdkAbove
 import com.dumbermini.apps.utility.extension.mainActivity
 import com.dumbermini.apps.utility.extension.resources.sizeScaled
 import com.dumbermini.apps.widget.DividerConfiguration
+import com.dumbermini.apps.widget.DpadNavigation
 import com.dumbermini.apps.widget.FocusSearchView
 import com.dumbermini.apps.widget.StableRecyclerAdapter
 import com.dumbermini.apps.widget.addDivider
@@ -120,6 +121,14 @@ class TabsFragment : ScreenFragment() {
                         .forEach { index -> it.getChildAt(index)!!.isEnabled = !value }
                 }
                 layout?.sectionIcon?.scaleY = if (value) -1f else 1f
+                viewPager?.descendantFocusability = if (value) ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                    else ViewGroup.FOCUS_AFTER_DESCENDANTS
+                viewPager?.visibility = if (value) View.INVISIBLE else View.VISIBLE
+                if (value && view?.isInTouchMode == false) {
+                    sectionsList?.post { sectionsList?.requestFocus() }
+                } else if (!value && sectionsList?.hasFocus() == true) {
+                    layout?.sectionLayout?.requestFocus()
+                }
                 if (((sectionsList?.parent as? View)?.height ?: 0) > 0) {
                     animateSectionsList()
                 }
@@ -169,8 +178,8 @@ class TabsFragment : ScreenFragment() {
 
         mainActivity.onToolbarCreated(toolbar)
         toolbar.title = getString(stringRes.application_name)
-        // Move focus from SearchView to Toolbar
-        toolbar.isFocusable = true
+        // The toolbar's actions are focus targets; the empty toolbar itself is not.
+        toolbar.isFocusable = false
 
         val searchView = FocusSearchView(toolbar.context).apply {
             maxWidth = Int.MAX_VALUE
@@ -288,6 +297,9 @@ class TabsFragment : ScreenFragment() {
 
         viewPager = ViewPager2(content.context).apply {
             id = R.id.fragment_pager
+            visibility = if (showSections) View.INVISIBLE else View.VISIBLE
+            // Only the controls on the active page should be focus stops.
+            getChildAt(0).isFocusable = false
             adapter = object : FragmentStateAdapter(this@TabsFragment) {
                 override fun getItemCount(): Int = AppListFragment.Source.entries.size
                 override fun createFragment(position: Int): Fragment = AppListFragment(
@@ -496,6 +508,11 @@ class TabsFragment : ScreenFragment() {
 
     internal fun selectInstalled() = selectInstalledInternal(true)
 
+    internal fun focusAboveApps(): View? = layout?.let {
+        if (it.sectionLayout.height > 0) it.sectionLayout
+        else it.tabs.getTabAt(it.tabs.selectedTabPosition)?.view
+    }
+
     private fun updateUpdateNotificationBlocker(activeSource: AppListFragment.Source) {
         val blockerFragment = if (activeSource == AppListFragment.Source.INSTALLED) {
             productFragments.find { it.source == activeSource }
@@ -650,6 +667,7 @@ class TabsFragment : ScreenFragment() {
             elevation = pixels(8).toFloat()
             isOutsideTouchable = true
             setOnDismissListener { layout?.sectionIcon?.scaleY = 1f }
+            DpadNavigation.install(content)
             showAsDropDown(layout!!.sectionLayout)
         }
         layout?.sectionIcon?.scaleY = -1f

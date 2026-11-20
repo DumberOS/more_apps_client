@@ -75,6 +75,7 @@ import com.dumbermini.apps.utility.extension.resources.TypefaceExtra
 import com.dumbermini.apps.utility.extension.resources.sizeScaled
 import com.dumbermini.apps.utility.text.formatHtml
 import com.dumbermini.apps.widget.StableRecyclerAdapter
+import com.dumbermini.apps.widget.DpadNavigation
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
@@ -424,6 +425,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
         val textSwitcher = itemView.findViewById<TextSwitcher>(R.id.author_package_name)!!
 
         init {
+            listOf(icon, name, authorName, packageName).forEach(DpadNavigation::exclude)
             textSwitcher.setInAnimation(itemView.context!!, R.anim.slide_right_fade_in)
             textSwitcher.setOutAnimation(itemView.context!!, R.anim.slide_right_fade_out)
         }
@@ -501,6 +503,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 setTextSizeScaled(15)
                 16.dp.let { itemView.setPadding(it, it, it, it) }
                 movementMethod = LinkMovementMethod()
+                DpadNavigation.exclude(this)
                 layoutParams = RecyclerView.LayoutParams(
                     RecyclerView.LayoutParams.MATCH_PARENT,
                     RecyclerView.LayoutParams.WRAP_CONTENT
@@ -712,6 +715,17 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
     }
 
     private val items = mutableListOf<Item>()
+
+    internal fun focusPosition(target: AppDetailFocusNavigation.Target): Int = when (target) {
+        AppDetailFocusNavigation.Target.PRIMARY -> items.indexOfFirst { it is Item.InstallButtonItem }
+        AppDetailFocusNavigation.Target.FAVOURITE -> items.indexOfFirst { it is Item.AppInfoItem }
+        AppDetailFocusNavigation.Target.LINKS -> items.indexOfFirst {
+            it is Item.SectionItem && it.sectionType == SectionType.LINKS
+        }.takeIf { it >= 0 } ?: items.indexOfFirst {
+            it is Item.SectionItem && (it.items.isNotEmpty() || it.collapseCount > 0)
+        }
+        AppDetailFocusNavigation.Target.TOOLBAR -> -1
+    }
     private val expanded = mutableSetOf<ExpandType>()
     private var product: Product? = null
     private var installedItem: InstalledItem? = null
@@ -1561,6 +1575,9 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 holder as SectionViewHolder
                 item as Item.SectionItem
 
+                // A recycled Links row must not keep its special Up-to-Install shortcut.
+                holder.itemView.setOnKeyListener(null)
+
                 val expandable = item.items.isNotEmpty() || item.collapseCount > 0
                 holder.itemView.isEnabled = expandable
                 holder.itemView.let {
@@ -1579,6 +1596,8 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                     holder.helpIcon.isVisible = true
                     holder.helpIcon.imageTintList = color
 
+                    DpadNavigation.linkRowAction(holder.itemView, holder.helpIcon)
+                    holder.helpIcon.setOnClickListener { it.performLongClick() }
                     TooltipCompat.setTooltipText(
                         holder.helpIcon,
                         context.getString(R.string.rb_badge_info)
@@ -1788,6 +1807,7 @@ class AppDetailAdapter(private val callbacks: Callbacks) :
                 holder.signature.isVisible =
                     item.showSignature && item.release.signature.isNotEmpty()
                 if (item.showSignature && item.release.signature.isNotEmpty()) {
+                    DpadNavigation.linkRowAction(holder.itemView, holder.signature)
                     val bytes =
                         item.release.signature
                             .uppercase(Locale.US)

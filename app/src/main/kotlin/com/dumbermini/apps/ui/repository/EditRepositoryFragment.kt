@@ -12,7 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dumbermini.apps.widget.DpadAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.dumbermini.apps.R
 import com.dumbermini.apps.database.Database
@@ -477,7 +477,7 @@ class EditRepositoryFragment() : ScreenFragment() {
 
         override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
             val mirrors = requireArguments().getStringArrayList(EXTRA_MIRRORS)!!
-            return MaterialAlertDialogBuilder(requireContext()).setTitle(stringRes.select_mirror)
+            return DpadAlertDialogBuilder(requireContext()).setTitle(stringRes.select_mirror)
                 .setItems(mirrors.toTypedArray()) { _, position ->
                     (parentFragment as EditRepositoryFragment).setMirror(mirrors[position])
                 }.setNegativeButton(stringRes.cancel, null).create()

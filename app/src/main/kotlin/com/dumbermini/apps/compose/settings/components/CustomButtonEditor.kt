@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.dumbermini.apps.compose.components.dpadFocusOutline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -76,7 +77,7 @@ fun CustomButtonEditor(
                     label = { Text(stringResource(R.string.custom_button_label)) },
                     placeholder = { Text(stringResource(R.string.custom_button_label_hint)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.dpadFocusOutline().fillMaxWidth(),
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -89,7 +90,7 @@ fun CustomButtonEditor(
                     supportingText = {
                         Text(stringResource(R.string.custom_button_url_description))
                     },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.dpadFocusOutline().fillMaxWidth(),
                     minLines = 2,
                     maxLines = 4,
                 )
@@ -106,7 +107,7 @@ fun CustomButtonEditor(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = { showTemplates = !showTemplates }) {
+                    TextButton(modifier = Modifier.dpadFocusOutline(), onClick = { showTemplates = !showTemplates }) {
                         Text(
                             if (showTemplates) stringResource(R.string.show_less)
                             else stringResource(R.string.show_more)
@@ -121,6 +122,7 @@ fun CustomButtonEditor(
                     ) {
                         CustomButton.TEMPLATES.forEach { template ->
                             FilterChip(
+                                modifier = Modifier.dpadFocusOutline(),
                                 selected = false,
                                 onClick = {
                                     label = template.label
@@ -160,6 +162,7 @@ fun CustomButtonEditor(
         },
         confirmButton = {
             TextButton(
+                modifier = Modifier.dpadFocusOutline(),
                 onClick = {
                     val button = CustomButton(
                         id = existingButton?.id ?: UUID.randomUUID().toString(),
@@ -175,7 +178,7 @@ fun CustomButtonEditor(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(modifier = Modifier.dpadFocusOutline(), onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },
@@ -204,6 +207,7 @@ private fun IconOption(
     Box(
         modifier = modifier
             .size(48.dp)
+            .dpadFocusOutline()
             .clip(CircleShape)
             .background(backgroundColor)
             .clickable(onClick = onClick),

@@ -72,7 +72,7 @@ class ScreenshotsAdapter(private val onClick: (position: Int) -> Unit) :
             with(image) {
                 shapeAppearanceModel = imageShapeModel
                 background = context.selectableBackground
-                isFocusable = true
+                isFocusable = false
                 adjustViewBounds = true
                 scaleType = ScaleType.FIT_CENTER
             }

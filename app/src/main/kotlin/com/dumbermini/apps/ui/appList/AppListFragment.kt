@@ -18,6 +18,7 @@ import com.dumbermini.apps.R
 import com.dumbermini.apps.database.CursorOwner
 import com.dumbermini.apps.databinding.RecyclerViewWithFabBinding
 import com.dumbermini.apps.model.ProductItem
+import com.dumbermini.apps.ui.tabsFragment.TabsFragment
 import com.dumbermini.apps.utility.common.Scroller
 import com.dumbermini.apps.utility.common.extension.dp
 import com.dumbermini.apps.utility.common.extension.isFirstItemVisible
@@ -81,6 +82,7 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         savedInstanceState: Bundle?,
     ): View {
         _binding = RecyclerViewWithFabBinding.inflate(inflater, container, false)
+        binding.root.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
 
         shortAnimationDuration = resources.getInteger(android.R.integer.config_shortAnimTime)
 
@@ -90,7 +92,16 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         viewModel.syncConnection.bind(requireContext())
 
         recyclerView = binding.recyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = object : LinearLayoutManager(context) {
+                override fun onInterceptFocusSearch(focused: View, direction: Int): View? {
+                    if (direction == View.FOCUS_UP && !canScrollVertically(-1) &&
+                        findContainingItemView(focused)?.let(::getChildAdapterPosition) == 0
+                    ) {
+                        return (parentFragment as? TabsFragment)?.focusAboveApps()
+                    }
+                    return super.onInterceptFocusSearch(focused, direction)
+                }
+            }
             isMotionEventSplittingEnabled = false
             setHasFixedSize(true)
             recycledViewPool.setMaxRecycledViews(AppListAdapter.ViewType.PRODUCT.ordinal, 30)
@@ -121,6 +132,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
                     scroller!!.targetPosition = 0
                     recyclerView.layoutManager?.startSmoothScroll(scroller)
                 }
+                isFocusable = false
+                isClickable = false
                 alpha = 0f
                 isVisible = true
                 systemBarsMargin(16.dp)
@@ -130,6 +143,8 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
         viewLifecycleOwner.lifecycleScope.launch {
             if (!source.updateAll) {
                 recyclerView.isFirstItemVisible.collect { showFab ->
+                    fab.isFocusable = !showFab
+                    fab.isClickable = !showFab
                     fab.animate()
                         .alpha(if (!showFab) 1f else 0f)
                         .setDuration(shortAnimationDuration.toLong())
@@ -170,7 +185,14 @@ class AppListFragment() : Fragment(), CursorOwner.Callback {
 
     override fun onResume() {
         super.onResume()
+        binding.root.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         viewModel.refreshCountries()
+    }
+
+    override fun onPause() {
+        // ViewPager keeps neighbouring pages attached. They must not receive invisible focus.
+        binding.root.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

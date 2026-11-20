@@ -1,7 +1,7 @@
 package com.dumbermini.apps.ui.appDetail
 
 import android.content.Context
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dumbermini.apps.widget.DpadAlertDialogBuilder
 import com.dumbermini.apps.R.string as stringRes
 
 fun shizukuDialog(
@@ -9,7 +9,7 @@ fun shizukuDialog(
     shizukuState: ShizukuState,
     openShizuku: () -> Unit,
     switchInstaller: () -> Unit
-) = with(MaterialAlertDialogBuilder(context)) {
+) = with(DpadAlertDialogBuilder(context)) {
     when {
         shizukuState.isNotAlive -> {
             setTitle(stringRes.error_shizuku_service_unavailable)

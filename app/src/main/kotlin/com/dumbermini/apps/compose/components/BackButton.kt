@@ -19,7 +19,7 @@ fun BackButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = modifier.size(width = (24 + 12).dp, height = 40.dp),
+        modifier = modifier.dpadFocusOutline().size(width = (24 + 12).dp, height = 40.dp),
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,

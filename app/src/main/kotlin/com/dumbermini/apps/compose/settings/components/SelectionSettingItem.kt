@@ -1,6 +1,8 @@
 package com.dumbermini.apps.compose.settings.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.dumbermini.apps.compose.components.dpadFocusOutline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -42,6 +45,7 @@ fun <T> SelectionSettingItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .dpadFocusOutline()
             .clickable(enabled = enabled) { showDialog = true }
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
@@ -102,12 +106,13 @@ private fun <T> SelectionDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onValueSelected(value) }
+                            .dpadFocusOutline()
+                            .selectable(selected = value == selectedValue, role = Role.RadioButton) { onValueSelected(value) }
                             .padding(vertical = 4.dp),
                     ) {
                         RadioButton(
                             selected = value == selectedValue,
-                            onClick = { onValueSelected(value) },
+                            onClick = null,
                         )
                         Text(
                             text = valueToString(value),
@@ -120,7 +125,7 @@ private fun <T> SelectionDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(modifier = Modifier.dpadFocusOutline(), onClick = onDismiss) {
                 Text(text = stringResource(R.string.cancel))
             }
         },

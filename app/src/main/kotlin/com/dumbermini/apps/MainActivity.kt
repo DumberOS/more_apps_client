@@ -31,6 +31,7 @@ import com.dumbermini.apps.ui.repository.RepositoriesFragment
 import com.dumbermini.apps.ui.repository.RepositoryFragment
 import com.dumbermini.apps.ui.settings.SettingsFragment
 import com.dumbermini.apps.ui.tabsFragment.TabsFragment
+import com.dumbermini.apps.widget.DpadNavigation
 import com.dumbermini.apps.utility.common.DeeplinkType
 import com.dumbermini.apps.utility.common.SdkCheck
 import com.dumbermini.apps.utility.common.deeplinkType
@@ -158,6 +159,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         requestNotificationPermission(request = notificationPermission::launch)
+        DpadNavigation.install(window.decorView)
 
         supportFragmentManager.addFragmentOnAttachListener { _, _ ->
             hideKeyboard()
@@ -266,6 +268,7 @@ class MainActivity : AppCompatActivity() {
     internal fun onToolbarCreated(toolbar: Toolbar) {
         if (fragmentStack.isNotEmpty()) {
             toolbar.navigationIcon = toolbar.context.homeAsUp
+            toolbar.setNavigationContentDescription(androidx.appcompat.R.string.abc_action_bar_up_description)
             toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
     }

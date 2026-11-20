@@ -3,12 +3,12 @@ package com.dumbermini.apps.ui.appDetail
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dumbermini.apps.widget.DpadAlertDialogBuilder
 import com.dumbermini.apps.R.string as stringRes
 
 class AndroidAutoInstallDialog : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?) =
-        MaterialAlertDialogBuilder(requireContext())
+        DpadAlertDialogBuilder(requireContext())
             .setTitle(stringRes.android_auto_install_title)
             .setMessage(stringRes.android_auto_install_message)
             .setNegativeButton(stringRes.cancel, null)

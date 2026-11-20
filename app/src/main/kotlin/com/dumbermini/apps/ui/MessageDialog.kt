@@ -10,7 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.dumbermini.apps.widget.DpadAlertDialogBuilder
 import com.dumbermini.apps.utility.common.SdkCheck
 import com.dumbermini.apps.utility.common.nullIfEmpty
 import com.dumbermini.apps.model.Release
@@ -36,7 +36,7 @@ class MessageDialog() : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): AlertDialog {
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = DpadAlertDialogBuilder(requireContext())
         val message = if (SdkCheck.isTiramisu) {
             arguments?.getParcelable(EXTRA_MESSAGE, Message::class.java)!!
         } else {

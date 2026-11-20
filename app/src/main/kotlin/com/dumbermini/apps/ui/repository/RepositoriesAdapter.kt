@@ -13,6 +13,7 @@ import com.dumbermini.apps.model.Repository
 import com.dumbermini.apps.database.Database
 import com.dumbermini.apps.databinding.RepositoryItemBinding
 import com.dumbermini.apps.widget.CursorRecyclerAdapter
+import com.dumbermini.apps.widget.DpadNavigation
 
 class RepositoriesAdapter(
     private val navigate: (Repository) -> Unit,
@@ -52,6 +53,7 @@ class RepositoriesAdapter(
                 false
             )
         ).apply {
+            DpadNavigation.linkRowAction(itemView, repoState)
             itemView.setOnClickListener {
                 navigate(getRepository(absoluteAdapterPosition))
             }

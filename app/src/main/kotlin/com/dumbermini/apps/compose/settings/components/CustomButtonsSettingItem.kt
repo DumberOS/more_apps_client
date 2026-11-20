@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import com.dumbermini.apps.compose.components.dpadFocusOutline
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -80,6 +81,7 @@ fun CustomButtonsSettingItem(
             }
             Row {
                 IconButton(
+                    modifier = Modifier.dpadFocusOutline(),
                     onClick = {
                         editingButton = null
                         showEditor = true
@@ -92,7 +94,7 @@ fun CustomButtonsSettingItem(
                     )
                 }
                 Box {
-                    IconButton(onClick = { showMenu = true }) {
+                    IconButton(modifier = Modifier.dpadFocusOutline(), onClick = { showMenu = true }) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = null,
@@ -104,6 +106,7 @@ fun CustomButtonsSettingItem(
                         onDismissRequest = { showMenu = false },
                     ) {
                         DropdownMenuItem(
+                            modifier = Modifier.dpadFocusOutline(),
                             text = { Text(stringResource(R.string.custom_buttons_export)) },
                             onClick = {
                                 showMenu = false
@@ -112,6 +115,7 @@ fun CustomButtonsSettingItem(
                             enabled = buttons.isNotEmpty(),
                         )
                         DropdownMenuItem(
+                            modifier = Modifier.dpadFocusOutline(),
                             text = { Text(stringResource(R.string.custom_buttons_import)) },
                             onClick = {
                                 showMenu = false
@@ -172,6 +176,7 @@ private fun CustomButtonItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .dpadFocusOutline()
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clickable(onClick = onEdit)
@@ -221,7 +226,7 @@ private fun CustomButtonItem(
         }
 
         Box {
-            IconButton(onClick = { showDeleteConfirmation = true }) {
+            IconButton(modifier = Modifier.dpadFocusOutline(), onClick = { showDeleteConfirmation = true }) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = null,
@@ -245,6 +250,7 @@ private fun CustomButtonItem(
             },
             confirmButton = {
                 TextButton(
+                    modifier = Modifier.dpadFocusOutline(),
                     onClick = {
                         showDeleteConfirmation = false
                         onDelete()
@@ -257,7 +263,7 @@ private fun CustomButtonItem(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }) {
+                TextButton(modifier = Modifier.dpadFocusOutline(), onClick = { showDeleteConfirmation = false }) {
                     Text(stringResource(R.string.cancel))
                 }
             },
