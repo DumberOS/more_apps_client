@@ -572,8 +572,8 @@ class SyncService : ConnectionService<SyncService.Binder>() {
             val blocked = updateNotificationBlockerFragment?.get()?.isAdded == true
             val updates = Database.ProductAdapter.getUpdates(settings.ignoreSignature)
 
-            if (!blocked && updates.isNotEmpty()) {
-                if (settings.notifyUpdate) {
+            if (updates.isNotEmpty()) {
+                if (!blocked && settings.notifyUpdate) {
                     notificationManager?.notify(
                         Constants.NOTIFICATION_ID_UPDATES,
                         updatesAvailableNotification(this, updates),
